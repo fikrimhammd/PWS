@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Informasi Cuaca</title>
+
+  <!-- jQuery (benar) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+    integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff;
+      color: #222;
+      margin: 40px;
+    }
+    .card {
+      max-width: 420px;
+      margin: auto;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.06);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 24px; }
+    .input-row { margin-bottom: 12px; }
+    input[type="text"] {
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      width: 68%;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 6px 10px;
+      margin-left: 8px;
+      border: 1px solid #888;
+      background: #f8f8f8;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    button:hover { background: #eee; }
+    hr { border: 0; border-top: 1px solid #eee; margin: 14px 0; }
+    h3 { margin: 12px 0 6px; }
+    p { margin: 6px 0; }
+    .label { width: 160px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Lokasi</h2>
+
+    <div class="input-row">
+      <input type="text" id="kota" placeholder="Masukkan nama kota">
+      <button id="btnCari">Get</button>
+    </div>
+
+    <hr>
+
+    <h3>Cuaca</h3>
+    <p><span class="label">Suhu Celcius:</span> <span id="suhuC">-</span> °C</p>
+    <p><span class="label">Suhu Fahrenheit:</span> <span id="suhuF">-</span> °F</p>
+    <p><span class="label">Kelembapan:</span> <span id="kelembapan">-</span> %</p>
+
+    <h3>Lokasi</h3>
+    <p><span class="label">Negara:</span> <span id="negara">-</span></p>
+    <p><span class="label">Provinsi:</span> <span id="provinsi">-</span></p>
+    <p><span class="label">Kecamatan:</span> <span id="kecamatan">-</span></p>
+    <p><span class="label">Longitude:</span> <span id="longitude">-</span></p>
+    <p><span class="label">Latitude:</span> <span id="latitude">-</span></p>
+  </div>
+
+  <script>
+    $(function(){
+      $("#btnCari").on("click", getWeather);
+      $("#kota").on("keypress", function(e){ if (e.key === "Enter") getWeather(); });
+
+      function getWeather(){
+        const kota = $("#kota").val().trim();
+        if (!kota) { alert("Masukkan nama kota terlebih dahulu!"); return; }
+
+        const apiKey = "a57e6f1cc33a4a129a065557250710"; // ganti jika perlu
+        const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${encodeURIComponent(kota)}&aqi=no`;
+
+        $.ajax({
+          url: url,
+          method: "GET",
+          dataType: "json",
+          success: function(data){
+            // lokasi
+            $("#negara").text(data.location?.country ?? "-");
+            $("#provinsi").text(data.location?.region ?? "-");
+            $("#kecamatan").text(data.location?.name ?? "-");
+            $("#longitude").text(data.location?.lon ?? "-");
+            $("#latitude").text(data.location?.lat ?? "-");
+
+            // cuaca
+            $("#suhuC").text(data.current?.temp_c ?? "-");
+            $("#suhuF").text(data.current?.temp_f ?? "-");
+            $("#kelembapan").text(data.current?.humidity ?? "-");
+          },
+          error: function(xhr, status, err){
+            console.error("AJAX error:", status, err, xhr.responseText);
+            alert("Kota tidak ditemukan atau terjadi kesalahan. Cek console (Ctrl+Shift+J) untuk detail.");
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
